@@ -203,6 +203,39 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   /* ---------------------------------------------------------------------
+   * Interactive 3D tilt on hero orbital sphere (mouse devices only)
+   * ------------------------------------------------------------------ */
+  var heroSection = $('.hero-section');
+  var heroRig = $('#hero-3d .hero-3d-rig');
+
+  if (heroSection && heroRig && finePointer && !reduceMotion) {
+    var tiltRaf = null;
+    var targetRx = 8;
+    var targetRy = -10;
+
+    heroSection.addEventListener('mousemove', function (event) {
+      var rect = heroSection.getBoundingClientRect();
+      var nx = (event.clientX - rect.left) / Math.max(rect.width, 1) - 0.5;
+      var ny = (event.clientY - rect.top) / Math.max(rect.height, 1) - 0.5;
+      targetRx = 8 - ny * 28;
+      targetRy = -10 + nx * 32;
+
+      if (!tiltRaf) {
+        tiltRaf = window.requestAnimationFrame(function () {
+          heroRig.style.setProperty('--rx', targetRx.toFixed(2) + 'deg');
+          heroRig.style.setProperty('--ry', targetRy.toFixed(2) + 'deg');
+          tiltRaf = null;
+        });
+      }
+    }, { passive: true });
+
+    heroSection.addEventListener('mouseleave', function () {
+      heroRig.style.setProperty('--rx', '8deg');
+      heroRig.style.setProperty('--ry', '-10deg');
+    });
+  }
+
+  /* ---------------------------------------------------------------------
    * Project filters
    * ------------------------------------------------------------------ */
   var filters = $$('.pe-filter');
