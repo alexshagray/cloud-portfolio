@@ -1314,9 +1314,6 @@ html.has-intro .intro {
 
 .group-photo-wrap {
     margin-top: 65px;
-    max-width: 560px;
-    margin-left: auto;
-    margin-right: auto;
     position: relative;
     overflow: hidden
 }
@@ -1325,7 +1322,7 @@ html.has-intro .intro {
     width: 100%;
     max-height: 620px;
     object-fit: cover;
-    object-position: center 62%;
+    object-position: center 55%;
     filter: brightness(.85);
     transition: transform .8s ease, filter .5s ease
 }
