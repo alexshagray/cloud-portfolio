@@ -273,6 +273,77 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 
   /* ---------------------------------------------------------------------
+   * Contact page: member-specific email & static mailto fallback
+   * ------------------------------------------------------------------ */
+  var memberContacts = {
+    'member-1': { first: 'Rein', name: 'Rein Ejercito', email: 'occ.ejercito.reinchristopher@gmail.com' },
+    'member-2': { first: 'Michelle', name: 'Michelle Macas', email: 'occ.michelle.macas@gmail.com' },
+    'member-3': { first: 'Ashlee', name: 'Ashlee Heather Ranay', email: 'occ.ranay.ashlee@gmail.com' },
+    'member-4': { first: 'Mark', name: 'Mark Nalugon', email: 'occ.nalugon.mark17@gmail.com' }
+  };
+  var activeRecipientEmail = 'occ.ranay.ashlee@gmail.com';
+  var contactListMail = $('.contact-list a[href^="mailto:"]');
+  var reachTitle = $('.contact-list') ? $('.contact-list').previousElementSibling : null;
+  var topicSelect = $('#pe_topic');
+
+  function applyMemberContact(slug) {
+    var info = memberContacts[slug];
+    if (!info) {
+      return;
+    }
+    activeRecipientEmail = info.email;
+    if (contactListMail) {
+      contactListMail.href = 'mailto:' + info.email;
+      contactListMail.textContent = info.email;
+    }
+    if (reachTitle && reachTitle.classList.contains('side-title')) {
+      reachTitle.textContent = 'Reach ' + info.first + ' directly';
+    }
+    if (topicSelect) {
+      var label = 'Working with ' + info.first;
+      var existing = Array.prototype.slice.call(topicSelect.options).filter(function (opt) {
+        return opt.getAttribute('data-member-topic') === '1';
+      })[0];
+      if (!existing) {
+        existing = document.createElement('option');
+        existing.setAttribute('data-member-topic', '1');
+        topicSelect.insertBefore(existing, topicSelect.firstChild);
+      }
+      existing.value = label;
+      existing.textContent = label;
+      topicSelect.value = label;
+    }
+  }
+
+  if (contactListMail && window.URLSearchParams) {
+    var params = new URLSearchParams(window.location.search);
+    var forSlug = params.get('for');
+    if (forSlug && memberContacts[forSlug]) {
+      applyMemberContact(forSlug);
+    }
+
+    $$('.crew-stack a[href*="?for="]').forEach(function (link) {
+      link.addEventListener('click', function (event) {
+        try {
+          var url = new URL(link.href, window.location.origin);
+          var slug = url.searchParams.get('for');
+          if (slug && memberContacts[slug]) {
+            event.preventDefault();
+            applyMemberContact(slug);
+            if (window.history && window.history.replaceState) {
+              window.history.replaceState(null, '', url.pathname + url.search + '#contact-form');
+            }
+            var formBox = $('#contact-form');
+            if (formBox && formBox.scrollIntoView) {
+              formBox.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
+            }
+          }
+        } catch (e) { }
+      });
+    });
+  }
+
+  /* ---------------------------------------------------------------------
    * Contact form: gentle validation and double-submit protection
    * ------------------------------------------------------------------ */
   var form = $('.contact-card form');
@@ -306,6 +377,26 @@ document.addEventListener('DOMContentLoaded', function () {
       if (firstBad) {
         event.preventDefault();
         firstBad.focus();
+        return;
+      }
+
+      if (form.getAttribute('data-static-contact') === '1') {
+        event.preventDefault();
+        var senderName = ($('#pe_name') ? $('#pe_name').value.trim() : '');
+        var senderEmail = ($('#pe_email') ? $('#pe_email').value.trim() : '');
+        var topic = (topicSelect ? topicSelect.value : 'Collaboration');
+        var msg = ($('#pe_message') ? $('#pe_message').value.trim() : '');
+        var subject = encodeURIComponent('[Portfolio] ' + topic + ' from ' + senderName);
+        var body = encodeURIComponent('Name: ' + senderName + '\nEmail: ' + senderEmail + '\nTopic: ' + topic + '\n\n' + msg);
+        window.location.href = 'mailto:' + activeRecipientEmail + '?subject=' + subject + '&body=' + body;
+
+        var existingNote = $('.form-note', form.parentNode);
+        if (!existingNote) {
+          existingNote = document.createElement('p');
+          existingNote.className = 'form-note ok';
+          form.parentNode.insertBefore(existingNote, form);
+        }
+        existingNote.textContent = 'Opening your email app addressed to ' + activeRecipientEmail + '.';
         return;
       }
 

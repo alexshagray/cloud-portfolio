@@ -686,7 +686,15 @@ function pe_render_contact()
     $for = isset($_GET['for']) ? sanitize_key(wp_unslash($_GET['for'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification
     $members = portfolio_elegant_member_data();
     $email = pe_opt('contact_email');
+    $reach_heading = 'Reach us directly';
     $social = pe_social_links();
+
+    if (isset($members[$for])) {
+        $reach_heading = 'Reach ' . $members[$for]['first'] . ' directly';
+        if (!empty($members[$for]['contact']['Email'])) {
+            $email = $members[$for]['contact']['Email'];
+        }
+    }
 
     $notes = array(
         'sent' => array('ok', 'Thank you! Your message is on its way and we will reply within a few working days.'),
@@ -705,7 +713,7 @@ function pe_render_contact()
             <div class="row g-5">
                 <div class="col-lg-5">
                     <div class="reveal">
-                        <h2 class="side-title">Reach us directly</h2>
+                        <h2 class="side-title"><?php echo esc_html($reach_heading); ?></h2>
                         <ul class="contact-list">
                             <li><span>Email</span><a
                                     href="mailto:<?php echo esc_attr(antispambot($email)); ?>"><?php echo esc_html(antispambot($email)); ?></a>
@@ -747,6 +755,7 @@ function pe_render_contact()
                         <?php if ('sent' !== $status): ?>
                             <form action="<?php echo esc_url(admin_url('admin-post.php')); ?>" method="post" novalidate>
                                 <input type="hidden" name="action" value="pe_contact">
+                                <input type="hidden" name="pe_for" value="<?php echo esc_attr($for); ?>">
                                 <?php wp_nonce_field('pe_contact', 'pe_contact_nonce'); ?>
 
                                 <div class="row g-3">
@@ -969,7 +978,12 @@ function pe_handle_contact()
         'post_content' => "From: {$name} <{$email}>\nTopic: {$topic}\n\n{$message}",
     ));
 
+    $for = isset($_POST['pe_for']) ? sanitize_key(wp_unslash($_POST['pe_for'])) : '';
+    $members = portfolio_elegant_member_data();
     $to = pe_opt('contact_email');
+    if (isset($members[$for]) && !empty($members[$for]['contact']['Email'])) {
+        $to = $members[$for]['contact']['Email'];
+    }
     $to = is_email($to) ? $to : get_option('admin_email');
     $safe = str_replace(array('<', '>', ',', '"'), '', $name);
     $headers = array('Reply-To: ' . $safe . ' <' . $email . '>');
