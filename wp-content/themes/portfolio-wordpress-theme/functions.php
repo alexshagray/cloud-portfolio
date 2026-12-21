@@ -142,6 +142,17 @@ function portfolio_elegant_member_data()
                 'Working style' => 'Try it, test it, improve it',
                 'Currently exploring' => 'Interactive, motion-driven interfaces',
             ),
+            'contact' => array(
+                'Phone' => '09936062977',
+                'Email' => 'occ.ejercito.reinchristopher@gmail.com',
+                'Address' => 'Zone 1 Molugan, Misamis Oriental',
+            ),
+            'education' => array(
+                'Elementary (2007–2012)' => 'Bonbon Elementary School',
+                'High School (2013–2019)' => 'Bonbon National High School',
+                'College (Current)' => 'Opol Community College',
+            ),
+            'hobbies' => array('Video Games', 'Basketball', 'Nature Trip', 'Jogging', 'Cooking'),
             'accent' => '#C75A78'
         ),
 
@@ -165,6 +176,17 @@ function portfolio_elegant_member_data()
                 'Working style' => 'Sketch loose, refine carefully',
                 'Currently exploring' => 'Colour systems and typography',
             ),
+            'contact' => array(
+                'Phone' => '09511568280',
+                'Email' => 'occ.michelle.macas@gmail.com',
+                'Address' => 'Zone 8B, Igpit Opol Misamis Oriental',
+            ),
+            'education' => array(
+                'Elementary (2008–2014)' => 'Opol Central Elementary School',
+                'High School (2013–2019)' => 'Opol National Secondary Technical High School',
+                'College (Current)' => 'Opol Community College',
+            ),
+            'hobbies' => array('Reading', 'Watching Anime'),
             'accent' => '#B49AE8'
         ),
 
@@ -188,6 +210,17 @@ function portfolio_elegant_member_data()
                 'Working style' => 'Question first, then build',
                 'Currently exploring' => 'Turning data into clear stories',
             ),
+            'contact' => array(
+                'Phone' => '09500905679',
+                'Email' => 'occ.ranay.ashlee@gmail.com',
+                'Address' => 'Block 3 Lot 35 Cattleya St. Villa Candida Bulua, Cagayan De Oro City',
+            ),
+            'education' => array(
+                'Elementary (2010–2016)' => 'San Fernando Elementary School',
+                'High School (2017–2022)' => 'Bislig City National High School',
+                'College (Current)' => 'Opol Community College',
+            ),
+            'hobbies' => array('Watching Movies', 'Reading Webtoons'),
             'accent' => '#91B99C'
         ),
 
@@ -211,6 +244,17 @@ function portfolio_elegant_member_data()
                 'Working style' => 'Break it down, solve it step by step',
                 'Currently exploring' => 'New tools that make teamwork easier',
             ),
+            'contact' => array(
+                'Phone' => '09551468270',
+                'Email' => 'occ.nalugon.mark17@gmail.com',
+                'Address' => 'Zone 2 Lower Bulua, Cagayan De Oro City',
+            ),
+            'education' => array(
+                'Elementary (2008–2015)' => 'Bulua Elementary School',
+                'High School (2013–2019)' => 'Bulua National High School',
+                'College (Current)' => 'Opol Community College',
+            ),
+            'hobbies' => array('Video Games', 'Bowling', 'Fish Keeping'),
             'accent' => '#75A9D8'
         )
     );

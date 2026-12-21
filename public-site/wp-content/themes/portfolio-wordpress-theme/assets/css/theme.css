@@ -926,6 +926,7 @@ html.has-intro .intro {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    object-position: center 20%;
     display: block;
     transition: transform .7s ease, filter .5s ease
 }
@@ -1216,6 +1217,7 @@ html.has-intro .intro {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    object-position: center 20%;
     display: block
 }
 
@@ -1243,7 +1245,42 @@ html.has-intro .intro {
 .fact-list dd {
     margin: 3px 0 0;
     color: #e0d6da;
-    font-size: .95rem
+    font-size: .95rem;
+    word-break: break-word
+}
+
+.fact-list dd a {
+    color: inherit;
+    text-decoration: none;
+    border-bottom: 1px solid color-mix(in srgb, var(--member-accent) 40%, transparent);
+    transition: color .25s, border-color .25s
+}
+
+.fact-list dd a:hover {
+    color: var(--member-accent);
+    border-color: var(--member-accent)
+}
+
+.member-personal {
+    margin-top: 64px;
+    padding-top: 48px;
+    border-top: 1px solid var(--line)
+}
+
+.member-detail-card {
+    height: 100%;
+    padding: 28px 26px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    transition: border-color .35s var(--ease)
+}
+
+.member-detail-card:hover {
+    border-color: color-mix(in srgb, var(--member-accent) 55%, transparent)
+}
+
+.hobby-list {
+    margin-top: 18px
 }
 
 .skill-bars {

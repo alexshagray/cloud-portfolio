@@ -179,6 +179,65 @@ foreach (pe_projects() as $pi => $project) {
 
             </div>
 
+            <?php if (!empty($m['contact']) || !empty($m['education']) || !empty($m['hobbies'])): ?>
+                <div class="member-personal reveal">
+                    <div class="row g-4">
+                        <?php if (!empty($m['contact'])): ?>
+                            <div class="col-lg-4">
+                                <div class="member-detail-card">
+                                    <div class="section-kicker">CONTACT</div>
+                                    <dl class="fact-list">
+                                        <?php foreach ($m['contact'] as $label => $value): ?>
+                                            <div>
+                                                <dt><?php echo esc_html($label); ?></dt>
+                                                <dd>
+                                                    <?php if ('Phone' === $label): ?>
+                                                        <a href="tel:<?php echo esc_attr($value); ?>"><?php echo esc_html($value); ?></a>
+                                                    <?php elseif ('Email' === $label): ?>
+                                                        <a href="mailto:<?php echo esc_attr($value); ?>"><?php echo esc_html($value); ?></a>
+                                                    <?php else: ?>
+                                                        <?php echo esc_html($value); ?>
+                                                    <?php endif; ?>
+                                                </dd>
+                                            </div>
+                                        <?php endforeach; ?>
+                                    </dl>
+                                </div>
+                            </div>
+                        <?php endif; ?>
+
+                        <?php if (!empty($m['education'])): ?>
+                            <div class="col-lg-5">
+                                <div class="member-detail-card">
+                                    <div class="section-kicker">EDUCATIONAL BACKGROUND</div>
+                                    <dl class="fact-list">
+                                        <?php foreach ($m['education'] as $label => $value): ?>
+                                            <div>
+                                                <dt><?php echo esc_html($label); ?></dt>
+                                                <dd><?php echo esc_html($value); ?></dd>
+                                            </div>
+                                        <?php endforeach; ?>
+                                    </dl>
+                                </div>
+                            </div>
+                        <?php endif; ?>
+
+                        <?php if (!empty($m['hobbies'])): ?>
+                            <div class="col-lg-3">
+                                <div class="member-detail-card">
+                                    <div class="section-kicker">HOBBIES</div>
+                                    <div class="skill-list hobby-list">
+                                        <?php foreach ($m['hobbies'] as $hobby): ?>
+                                            <span><?php echo esc_html($hobby); ?></span>
+                                        <?php endforeach; ?>
+                                    </div>
+                                </div>
+                            </div>
+                        <?php endif; ?>
+                    </div>
+                </div>
+            <?php endif; ?>
+
         </div>
 
     </section>
