@@ -273,31 +273,63 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 
   /* ---------------------------------------------------------------------
-   * Contact page: member-specific email & static mailto fallback
+   * Contact page: member-specific email & direct FormSubmit sending
    * ------------------------------------------------------------------ */
+  var defaultContactEmail = 'occ.ranay.ashlee@gmail.com';
   var memberContacts = {
     'member-1': { first: 'Rein', name: 'Rein Ejercito', email: 'occ.ejercito.reinchristopher@gmail.com' },
     'member-2': { first: 'Michelle', name: 'Michelle Macas', email: 'occ.michelle.macas@gmail.com' },
     'member-3': { first: 'Ashlee', name: 'Ashlee Heather Ranay', email: 'occ.ranay.ashlee@gmail.com' },
     'member-4': { first: 'Mark', name: 'Mark Nalugon', email: 'occ.nalugon.mark17@gmail.com' }
   };
-  var activeRecipientEmail = 'occ.ranay.ashlee@gmail.com';
+  var activeRecipientEmail = defaultContactEmail;
+  var activeRecipientName = 'Portfolio Group';
   var contactListMail = $('.contact-list a[href^="mailto:"]');
   var reachTitle = $('.contact-list') ? $('.contact-list').previousElementSibling : null;
+  var recipientSelect = $('#pe_recipient');
   var topicSelect = $('#pe_topic');
 
   function applyMemberContact(slug) {
     var info = memberContacts[slug];
+
     if (!info) {
+      activeRecipientEmail = defaultContactEmail;
+      activeRecipientName = 'Portfolio Group';
+      if (contactListMail) {
+        contactListMail.href = 'mailto:' + defaultContactEmail;
+        contactListMail.textContent = defaultContactEmail;
+      }
+      if (reachTitle && reachTitle.classList.contains('side-title')) {
+        reachTitle.textContent = 'Reach us directly';
+      }
+      if (recipientSelect) {
+        recipientSelect.value = '';
+      }
+      if (topicSelect) {
+        var added = Array.prototype.slice.call(topicSelect.options).filter(function (opt) {
+          return opt.getAttribute('data-member-topic') === '1';
+        })[0];
+        if (added) {
+          if (topicSelect.value === added.value) {
+            topicSelect.selectedIndex = 1;
+          }
+          added.parentNode.removeChild(added);
+        }
+      }
       return;
     }
+
     activeRecipientEmail = info.email;
+    activeRecipientName = info.name;
     if (contactListMail) {
       contactListMail.href = 'mailto:' + info.email;
       contactListMail.textContent = info.email;
     }
     if (reachTitle && reachTitle.classList.contains('side-title')) {
       reachTitle.textContent = 'Reach ' + info.first + ' directly';
+    }
+    if (recipientSelect) {
+      recipientSelect.value = slug;
     }
     if (topicSelect) {
       var label = 'Working with ' + info.first;
@@ -322,6 +354,12 @@ document.addEventListener('DOMContentLoaded', function () {
       applyMemberContact(forSlug);
     }
 
+    if (recipientSelect) {
+      recipientSelect.addEventListener('change', function () {
+        applyMemberContact(recipientSelect.value);
+      });
+    }
+
     $$('.crew-stack a[href*="?for="]').forEach(function (link) {
       link.addEventListener('click', function (event) {
         try {
@@ -344,9 +382,31 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   /* ---------------------------------------------------------------------
-   * Contact form: gentle validation and double-submit protection
+   * Contact form: gentle validation, direct email send & fallback
    * ------------------------------------------------------------------ */
   var form = $('.contact-card form');
+
+  function showFormNote(kind, message, fallbackMailto) {
+    if (!form) {
+      return;
+    }
+    var note = $('.form-note', form.parentNode);
+    if (!note) {
+      note = document.createElement('div');
+      note.setAttribute('role', 'status');
+      form.parentNode.insertBefore(note, form);
+    }
+    note.className = 'form-note ' + (kind === 'ok' ? 'form-note-ok' : 'form-note-bad');
+    note.textContent = message;
+    if (fallbackMailto) {
+      note.appendChild(document.createTextNode(' '));
+      var a = document.createElement('a');
+      a.href = fallbackMailto;
+      a.textContent = 'Open email app instead ↗';
+      a.style.textDecoration = 'underline';
+      note.appendChild(a);
+    }
+  }
 
   if (form) {
     var required = $$('input[required], textarea[required]', form);
@@ -380,27 +440,84 @@ document.addEventListener('DOMContentLoaded', function () {
         return;
       }
 
+      var submit = $('button[type="submit"]', form);
+
       if (form.getAttribute('data-static-contact') === '1') {
         event.preventDefault();
+        var honeypot = ($('#pe_website') ? $('#pe_website').value : '');
+        if (honeypot) {
+          showFormNote('ok', 'Thank you! Your message has been sent.');
+          form.reset();
+          return;
+        }
+
         var senderName = ($('#pe_name') ? $('#pe_name').value.trim() : '');
         var senderEmail = ($('#pe_email') ? $('#pe_email').value.trim() : '');
         var topic = (topicSelect ? topicSelect.value : 'Collaboration');
         var msg = ($('#pe_message') ? $('#pe_message').value.trim() : '');
-        var subject = encodeURIComponent('[Portfolio] ' + topic + ' from ' + senderName);
-        var body = encodeURIComponent('Name: ' + senderName + '\nEmail: ' + senderEmail + '\nTopic: ' + topic + '\n\n' + msg);
-        window.location.href = 'mailto:' + activeRecipientEmail + '?subject=' + subject + '&body=' + body;
+        var targetEmail = activeRecipientEmail;
+        var targetName = activeRecipientName;
+        var mailtoUrl = 'mailto:' + targetEmail +
+          '?subject=' + encodeURIComponent('[Portfolio] ' + topic + ' from ' + senderName) +
+          '&body=' + encodeURIComponent('Name: ' + senderName + '\nEmail: ' + senderEmail + '\nTopic: ' + topic + '\n\n' + msg);
 
-        var existingNote = $('.form-note', form.parentNode);
-        if (!existingNote) {
-          existingNote = document.createElement('p');
-          existingNote.className = 'form-note ok';
-          form.parentNode.insertBefore(existingNote, form);
+        if (submit) {
+          submit.disabled = true;
+          submit.textContent = 'Sending…';
         }
-        existingNote.textContent = 'Opening your email app addressed to ' + activeRecipientEmail + '.';
+
+        window.fetch('https://formsubmit.co/ajax/' + encodeURIComponent(targetEmail), {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          },
+          body: JSON.stringify({
+            name: senderName,
+            email: senderEmail,
+            _replyto: senderEmail,
+            _subject: '[Portfolio] ' + topic + ' from ' + senderName,
+            recipient: targetName + ' (' + targetEmail + ')',
+            topic: topic,
+            message: msg,
+            _template: 'table'
+          })
+        })
+          .then(function (res) {
+            return res.json().then(function (data) {
+              return { ok: res.ok, data: data };
+            });
+          })
+          .then(function (result) {
+            var data = result.data || {};
+            var respMsg = String(data.message || '');
+            if (result.ok && (data.success === true || data.success === 'true')) {
+              if (/activat/i.test(respMsg)) {
+                showFormNote('ok', 'Message queued for ' + targetName + ' (' + targetEmail + '). Check their inbox once and click "Activate Form" to deliver this and future messages.');
+              } else {
+                showFormNote('ok', 'Message sent directly to ' + targetName + ' (' + targetEmail + ')!');
+              }
+              var selectedSlug = recipientSelect ? recipientSelect.value : forSlug;
+              form.reset();
+              if (selectedSlug && memberContacts[selectedSlug]) {
+                applyMemberContact(selectedSlug);
+              }
+            } else {
+              showFormNote('bad', 'Could not deliver automatically right now (' + (respMsg || 'service error') + ').', mailtoUrl);
+            }
+          })
+          .catch(function () {
+            showFormNote('bad', 'Network error while sending to ' + targetEmail + '.', mailtoUrl);
+          })
+          .finally(function () {
+            if (submit) {
+              submit.disabled = false;
+              submit.innerHTML = 'Send message <span>↗</span>';
+            }
+          });
         return;
       }
 
-      var submit = $('button[type="submit"]', form);
       if (submit) {
         submit.disabled = true;
         submit.textContent = 'Sending…';

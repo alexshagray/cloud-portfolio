@@ -755,7 +755,6 @@ function pe_render_contact()
                         <?php if ('sent' !== $status): ?>
                             <form action="<?php echo esc_url(admin_url('admin-post.php')); ?>" method="post" novalidate>
                                 <input type="hidden" name="action" value="pe_contact">
-                                <input type="hidden" name="pe_for" value="<?php echo esc_attr($for); ?>">
                                 <?php wp_nonce_field('pe_contact', 'pe_contact_nonce'); ?>
 
                                 <div class="row g-3">
@@ -767,7 +766,18 @@ function pe_render_contact()
                                         <label for="pe_email">Email</label>
                                         <input type="email" id="pe_email" name="pe_email" autocomplete="email" required>
                                     </div>
-                                    <div class="col-12">
+                                    <div class="col-md-6">
+                                        <label for="pe_recipient">Send to</label>
+                                        <select id="pe_recipient" name="pe_for">
+                                            <option value=""<?php selected($for, ''); ?>>Portfolio Group (Team)</option>
+                                            <?php foreach ($members as $slug => $member): ?>
+                                                <option value="<?php echo esc_attr($slug); ?>"<?php selected($for, $slug); ?>>
+                                                    <?php echo esc_html($member['name'] . ' — ' . $member['role']); ?>
+                                                </option>
+                                            <?php endforeach; ?>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
                                         <label for="pe_topic">What is this about?</label>
                                         <select id="pe_topic" name="pe_topic">
                                             <?php foreach ($topics as $topic): ?>

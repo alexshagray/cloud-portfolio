@@ -181,7 +181,17 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
                                         <label for="pe_email">Email</label>
                                         <input type="email" id="pe_email" name="pe_email" autocomplete="email" required>
                                     </div>
-                                    <div class="col-12">
+                                    <div class="col-md-6">
+                                        <label for="pe_recipient">Send to</label>
+                                        <select id="pe_recipient" name="pe_for">
+                                            <option value="">Portfolio Group (Team)</option>
+                                            <option value="member-1">Rein Ejercito — Programmer</option>
+                                            <option value="member-2">Michelle Macas — Project Manager</option>
+                                            <option value="member-3">Ashlee Heather Ranay — Systems Analyst</option>
+                                            <option value="member-4">Mark Nalugon — Technical Writer</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
                                         <label for="pe_topic">What is this about?</label>
                                         <select id="pe_topic" name="pe_topic">
                                                                                             <option value="Collaboration">Collaboration                                                </option>
@@ -300,7 +310,7 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 {"prefetch":[{"source":"document","where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/wp-*.php","/wp-admin/*","/wp-content/uploads/*","/wp-content/*","/wp-content/plugins/*","/wp-content/themes/portfolio-wordpress-theme/*","/*\\?(.+)"]}},{"not":{"selector_matches":"a[rel~=\"nofollow\"]"}},{"not":{"selector_matches":".no-prefetch, .no-prefetch a"}}]},"eagerness":"conservative"}]}
 </script>
 <script id="portfolio-bootstrap-js" src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js?ver=5.3.3"></script>
-<script id="portfolio-theme-js" src="https://cloud-portfolio-nimr.onrender.com/wp-content/themes/portfolio-wordpress-theme/assets/js/theme.js?ver=1794324000"></script>
+<script id="portfolio-theme-js" src="https://cloud-portfolio-nimr.onrender.com/wp-content/themes/portfolio-wordpress-theme/assets/js/theme.js?ver=1794325000"></script>
 <script id="wp-emoji-settings" type="application/json">
 {"baseUrl":"https://s.w.org/images/core/emoji/17.0.2/72x72/","ext":".png","svgUrl":"https://s.w.org/images/core/emoji/17.0.2/svg/","svgExt":".svg","source":{"concatemoji":"https://cloud-portfolio-nimr.onrender.com/wp-includes/js/wp-emoji-release.min.js?ver=7.1.4"}}
 </script>
