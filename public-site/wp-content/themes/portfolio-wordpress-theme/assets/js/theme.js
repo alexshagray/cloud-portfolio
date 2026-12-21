@@ -466,7 +466,7 @@ document.addEventListener('DOMContentLoaded', function () {
           submit.textContent = 'Sending…';
         }
 
-        window.fetch('https://formsubmit.co/ajax/' + encodeURIComponent(targetEmail), {
+        window.fetch('https://formsubmit.co/ajax/' + targetEmail, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -477,6 +477,8 @@ document.addEventListener('DOMContentLoaded', function () {
             email: senderEmail,
             _replyto: senderEmail,
             _subject: '[Portfolio] ' + topic + ' from ' + senderName,
+            _url: window.location.href,
+            _captcha: 'false',
             recipient: targetName + ' (' + targetEmail + ')',
             topic: topic,
             message: msg,
@@ -484,26 +486,34 @@ document.addEventListener('DOMContentLoaded', function () {
           })
         })
           .then(function (res) {
-            return res.json().then(function (data) {
-              return { ok: res.ok, data: data };
+            return res.text().then(function (text) {
+              var data = {};
+              try {
+                data = JSON.parse(text);
+              } catch (e) { }
+              return { ok: res.ok, status: res.status, data: data };
             });
           })
           .then(function (result) {
             var data = result.data || {};
             var respMsg = String(data.message || '');
-            if (result.ok && (data.success === true || data.success === 'true')) {
-              if (/activat/i.test(respMsg)) {
-                showFormNote('ok', 'Message queued for ' + targetName + ' (' + targetEmail + '). Check their inbox once and click "Activate Form" to deliver this and future messages.');
-              } else {
-                showFormNote('ok', 'Message sent directly to ' + targetName + ' (' + targetEmail + ')!');
-              }
+            var isActivation = /activat/i.test(respMsg);
+            var isSuccess = result.ok && (data.success === true || data.success === 'true');
+
+            if (isActivation) {
+              showFormNote('ok', 'First-time setup: FormSubmit sent an "Activate Form" email to ' + targetEmail + '. Open that inbox (check Spam too) and click the latest "Activate Form" link once — your message is queued and will deliver automatically.', mailtoUrl);
+              return;
+            }
+
+            if (isSuccess) {
+              showFormNote('ok', 'Message sent directly to ' + targetName + ' (' + targetEmail + ')!');
               var selectedSlug = recipientSelect ? recipientSelect.value : forSlug;
               form.reset();
               if (selectedSlug && memberContacts[selectedSlug]) {
                 applyMemberContact(selectedSlug);
               }
             } else {
-              showFormNote('bad', 'Could not deliver automatically right now (' + (respMsg || 'service error') + ').', mailtoUrl);
+              showFormNote('bad', 'Could not deliver automatically right now (' + (respMsg || 'HTTP ' + result.status) + ').', mailtoUrl);
             }
           })
           .catch(function () {
